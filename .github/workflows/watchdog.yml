@@ -1,4 +1,4 @@
-name: SILENT MOD Telegram Bot Watchdog
+name: SILENT MOD Telegram Bot Watchdog 
 
 on:
   schedule:
