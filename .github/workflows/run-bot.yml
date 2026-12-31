@@ -1,4 +1,4 @@
-name: Run Silent Premium Bot
+name: SILENT MOD Telegram Enforcement Bot
 
 on:
   push:
@@ -8,48 +8,44 @@ on:
     - cron: '0 */5 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: "silent-premium-bot"
-  cancel-in-progress: true
+  group: silent-mod-telegram-enforcement
+  cancel-in-progress: false
 
 jobs:
   bot:
     runs-on: ubuntu-latest
     timeout-minutes: 330
-
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
 
-      - name: Install Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
-      - name: Run Bot
+      - name: Run Telegram bot and Firebase enforcement engine
         env:
-          # Telegram
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          ADMIN_ID: ${{ secrets.ADMIN_ID }}
-
-          # Firebase
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ADMIN_IDS: ${{ secrets.ADMIN_IDS }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
           FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
           FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
+          FIREBASE_PRIVATE_KEY_ID: ${{ secrets.FIREBASE_PRIVATE_KEY_ID }}
+          FIREBASE_CLIENT_ID: ${{ secrets.FIREBASE_CLIENT_ID }}
           FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
-          KEY_ENCRYPTION_KEY: ${{ secrets.KEY_ENCRYPTION_KEY }}
-
-          # VPLINK / Free Access
-          VPLINK_API_TOKEN: ${{ secrets.VPLINK_API_TOKEN }}
-          VPLINK_API_URL: ${{ secrets.VPLINK_API_URL }}
-          FREE_VERIFY_URL: ${{ secrets.FREE_VERIFY_URL }}
-          FREE_CLAIM_TTL_SECONDS: ${{ secrets.FREE_CLAIM_TTL_SECONDS }}
-
-        run: |
-          python -u bot.py
+          ACCESS_TIMEZONE: ${{ vars.ACCESS_TIMEZONE }}
+          AUTO_BAN: ${{ vars.AUTO_BAN }}
+          GRACE_HOURS: ${{ vars.GRACE_HOURS }}
+          SCAN_INTERVAL_SECONDS: '900'
+        run: python -u bot.py
